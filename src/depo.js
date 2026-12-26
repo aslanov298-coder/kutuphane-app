@@ -58,6 +58,12 @@ function stokArtir(kitapId, miktar) {
   if (!kitap) {
     throw new Error(`${kitapId} numaralı kitap bulunamadı.`);
   }
+  // Mevcut stok, kütüphanenin sahip olduğu toplam kopya sayısını aşamaz.
+  if (kitap.mevcutStok + miktar > kitap.toplamStok) {
+    throw new Error(
+      `${kitapId} numaralı kitabın stoğu toplam kopya sayısını (${kitap.toplamStok}) aşamaz.`
+    );
+  }
   kitap.mevcutStok += miktar;
   return kitap;
 }
