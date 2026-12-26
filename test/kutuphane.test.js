@@ -50,3 +50,30 @@ test('zaten iade edilmiş bir kayıt tekrar iade edilemez', () => {
   assert.throws(() => iadeAl(kayit.id), /zaten iade edilmiş/);
 });
 
+// Reprodüksiyon: "Bir kitap iade edildiğinde stok sayısı bazen ikiye katlanıyor."
+test('kitap iade edildiğinde stok yalnızca bir artar (ödünç öncesi değere döner)', () => {
+  const kitap = kitapEkle('Kürk Mantolu Madonna', 'Sabahattin Ali', 3);
+  const kayit = oduncVer(kitap.id, 'Ahmet');
+  assert.equal(stokGetir(kitap.id), 2);
+
+  iadeAl(kayit.id);
+  assert.equal(stokGetir(kitap.id), 3);
+});
+
+test('birden fazla ödünç/iade sonrası stok toplam kopya sayısını aşmaz', () => {
+  const kitap = kitapEkle('Tutunamayanlar', 'Oğuz Atay', 2);
+  const k1 = oduncVer(kitap.id, 'Ahmet');
+  const k2 = oduncVer(kitap.id, 'Mehmet');
+  assert.equal(stokGetir(kitap.id), 0);
+
+  iadeAl(k1.id);
+  iadeAl(k2.id);
+  assert.equal(stokGetir(kitap.id), kitap.toplamStok);
+});
+
+test('stok toplam kopya sayısının üzerine çıkarılamaz', () => {
+  const kitap = kitapEkle('Saatleri Ayarlama Enstitüsü', 'Ahmet Hamdi Tanpınar', 1);
+  assert.throws(() => depo.stokArtir(kitap.id, 1), /aşamaz/);
+  assert.equal(stokGetir(kitap.id), 1);
+});
+
